@@ -1,0 +1,12 @@
+{
+  "name": "uptime-robot-v3",
+  "version": "1.0.0",
+  "description": "Uptime Robot SDK based on the official Uptime Robot API V3.",
+  "license": "ISC",
+  "author": "Seth Brock",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
