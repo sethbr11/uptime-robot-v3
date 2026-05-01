@@ -1,6 +1,6 @@
 {
   "name": "uptime-robot-v3",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "TypeScript / Node.js client for the Uptime Robot REST API v3.",
   "license": "ISC",
   "author": "Seth Brock",
@@ -34,7 +34,9 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "docs": "typedoc",
