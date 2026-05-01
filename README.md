@@ -64,8 +64,8 @@ Methods that accept PSP `logo` / `icon` paths read the file with Node `fs` and v
 
 ## Documentation
 
-- Official API: [https://uptimerobot.com/api/v3](https://uptimerobot.com/api/v3)
-- Generate API HTML from source: `npm run docs` (output in `docs/`; folder is gitignored by default)
+- **Package API reference** (TypeDoc on GitHub Pages): [https://sethbr11.github.io/uptime-robot-v3/](https://sethbr11.github.io/uptime-robot-v3/)
+- **Uptime Robot REST API v3** (official): [https://uptimerobot.com/api/v3](https://uptimerobot.com/api/v3)
 
 ## License
 
