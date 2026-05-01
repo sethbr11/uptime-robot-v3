@@ -1,6 +1,6 @@
 # uptime-robot-v3
 
-[![CI](https://github.com/sethbrock/uptime-robot-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbrock/uptime-robot-v3/actions/workflows/ci.yml)
+[![CI](https://github.com/sethbr11/uptime-robot-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbr11/uptime-robot-v3/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D18-417505?logo=node.js&logoColor=white)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
