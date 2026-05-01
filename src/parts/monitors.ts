@@ -8,7 +8,7 @@ import { MonitorsBulk } from "./monitorsBulk.ts";
 /**
  * Client for the Monitors API.
  *
- * Bulk operations on a monitor group are on {@link Monitors#bulk `service.monitors.bulk`}.
+ * Bulk operations on a monitor group are on {@link Monitors.bulk}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0
@@ -452,7 +452,7 @@ export class Monitors {
 
   /**
    * Temporarily stops monitoring checks for the specified monitor without deleting it. The monitor can be
-   * resumed later using {@link Monitors#start | start()}. Useful for maintenance windows or temporary service shutdowns.
+   * resumed later using {@link Monitors.start}. Useful for maintenance windows or temporary service shutdowns.
    * 
    * @param id - Monitor ID (number or string)
    * 

@@ -1,12 +1,44 @@
 {
   "name": "uptime-robot-v3",
   "version": "1.0.0",
-  "description": "Uptime Robot SDK based on the official Uptime Robot API V3.",
+  "description": "TypeScript / Node.js client for the Uptime Robot REST API v3.",
   "license": "ISC",
   "author": "Seth Brock",
+  "homepage": "https://github.com/sethbr11/uptime-robot-v3#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sethbr11/uptime-robot-v3.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sethbr11/uptime-robot-v3/issues"
+  },
+  "keywords": [
+    "uptimerobot",
+    "uptime-robot",
+    "monitoring",
+    "status-page",
+    "sdk",
+    "api",
+    "api-v3"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
-  "main": "index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "docs": "typedoc",
+    "prepack": "npm run build",
     "test": "jest --config jest.config.cjs"
   },
   "devDependencies": {
@@ -14,12 +46,16 @@
     "@types/node": "^25.6.0",
     "jest": "^30.3.0",
     "ts-jest": "^29.4.9",
+    "typedoc": "^0.28.14",
     "typescript": "^6.0.3"
   },
   "dependencies": {
     "axios": "^1.15.2",
     "form-data": "^4.0.5",
-    "fs": "^0.0.1-security",
     "image-size": "^2.0.2"
+  },
+  "overrides": {
+    "babel-plugin-istanbul": "8.0.0",
+    "glob": "^13.0.6"
   }
 }

@@ -12,6 +12,15 @@ import {
 } from './parts/index.ts';
 import { UptimeRobotTools } from './tools.ts';
 
+export type * from './types.ts';
+export { UptimeRobotTools } from './tools.ts';
+export { RequestTracker, executeInBatches, type BatchProgressLogger } from './requests.ts';
+
+/**
+ * @packageDocumentation
+ * UptimeRobot v3 API client. Use {@link UptimeRobotService} and import types from the package root.
+ */
+
 /**
  * Entry point for V3 of the Uptime Robot API. API surface is grouped by resource;
  * call through the nested clients (e.g. `service.monitors.getAll()`).
@@ -38,7 +47,11 @@ export class UptimeRobotService {
    * ```
    */
   constructor(config: Config) {
-    const client = new RequestClient(config.apiKey, 'https://api.uptimerobot.com/v3');
+    const client = new RequestClient(
+      config.apiKey,
+      'https://api.uptimerobot.com/v3',
+      config.logger,
+    );
     this.monitors = new Monitors(client);
     this.psps = new PSPs(client);
     this.maintenanceWindows = new MaintenanceWindows(client);

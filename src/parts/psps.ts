@@ -8,7 +8,7 @@ import { PSPAnnouncements } from './pspAnnouncements.ts';
 /**
  * Client for the Public Status Pages (PSPs) API.
  *
- * Announcements for a status page are on {@link PSPs#announcements `service.psps.announcements`}.
+ * Announcements for a status page are on {@link PSPs.announcements}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0

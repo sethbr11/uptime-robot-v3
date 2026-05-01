@@ -14,11 +14,7 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
 
-    "types": [],
-    // For nodejs:
-    // "lib": ["esnext"],
-    // "types": ["node"],
-    // and npm install -D @types/node
+    "types": ["node"],
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
@@ -33,7 +29,6 @@
     // "noPropertyAccessFromIndexSignature": true,
 
     // Recommended Options
-    "jsx": "react-jsx",
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",

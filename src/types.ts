@@ -20,7 +20,7 @@ export type idField = string | number;
 /**
  * UTC calendar windows for UptimeRobot v3 `GET /monitors/{id}/stats/uptime` (`from` / `to` in ISO 8601).
  *
- * Used with `service.tools.buildUtcCalendarDayRanges` and {@link Monitors#getUptimeStatistics}.
+ * Used with `service.tools.buildUtcCalendarDayRanges` and `Monitors.getUptimeStatistics`.
  *
  * @see https://uptimerobot.com/api/v3/#get-/monitors/-id-/stats/uptime
  */
@@ -40,8 +40,14 @@ export type UtcDayRange = {
  * 
  * @see {@link https://uptimerobot.com/api/v3/#auth} Official API Documentation
 */
+export type ConfigLogger = (message: string, level: 'warn' | 'error') => void;
+
 export interface Config {
   apiKey: string;
+  /**
+   * Optional diagnostic logging (e.g. failed API calls). If omitted, the client does not log.
+   */
+  logger?: ConfigLogger;
 }
 
 /**

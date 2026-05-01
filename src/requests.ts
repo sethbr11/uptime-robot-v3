@@ -1,12 +1,18 @@
 import axios, { type AxiosInstance } from 'axios';
 import FormData from 'form-data';
+import type { ConfigLogger } from './types.ts';
 
-type ProgressLogger = (message: string) => void;
+/** Optional logger for {@link executeInBatches} and internal retry messages. */
+export type BatchProgressLogger = (message: string) => void;
 
 export class RequestClient {
-  private client: AxiosInstance
+  private client: AxiosInstance;
 
-  constructor(key: string, baseUrl: string) {
+  constructor(
+    key: string,
+    baseUrl: string,
+    private readonly logger?: ConfigLogger,
+  ) {
     this.client = axios.create({
       baseURL: baseUrl,
       headers: {
@@ -14,8 +20,8 @@ export class RequestClient {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      validateStatus: () => true, 
-    })
+      validateStatus: () => true,
+    });
   }
 
   // Centralized fetch wrapper
@@ -57,9 +63,11 @@ export class RequestClient {
     returnFullResponse: boolean = false
   ): Promise<T> {
     try {
+      RequestTracker.count++;
+
       const response = await this.client.request({
         method,
-        url, 
+        url,
         data: formData,
         headers: formData.getHeaders(),
       });
@@ -103,13 +111,17 @@ export class RequestClient {
   private handleApiErrors(response: any) {
     if (response.status >= 400) {
       const apiMessage = response.data?.error?.message || response.statusText;
-      console.error(`[API Error] ${response.status} - ${JSON.stringify(response.data)}`);
+      this.logger?.(`API Error (${response.status}): ${apiMessage}`, 'error');
       throw new Error(`API Error (${response.status}): ${apiMessage}`);
     }
   }
 }
 
-// Request tracker integrated with request method for easy tracking
+/**
+ * Module-level counter incremented once per {@link RequestClient} HTTP call
+ * (including multipart). Not thread-isolated; use {@link RequestTracker.reset} in tests
+ * or between jobs when you need a fresh count.
+ */
 export const RequestTracker = {
   count: 0,
   reset() { this.count = 0; }
@@ -117,10 +129,10 @@ export const RequestTracker = {
 
 // A helper function to process promises in batches
 export async function executeInBatches<T>(
-  items: any[], 
-  asyncOperation: (item: any) => Promise<T>, 
+  items: any[],
+  asyncOperation: (item: any) => Promise<T>,
   batchSize: number = 20,
-  logger?: ProgressLogger
+  logger?: BatchProgressLogger
 ): Promise<T[]> {
   const results: T[] = [];
   for (let i = 0; i < items.length; i += batchSize) {
@@ -129,7 +141,7 @@ export async function executeInBatches<T>(
       executeWithRetry(() => asyncOperation(item), 5000, 2, logger)
         .catch(err => {
           const msg = `Failed on item: ${item.name ?? item}. ${err}`;
-          logger ? logger(msg) : console.error(msg);
+          logger?.(msg);
           return undefined;
         })
     );
@@ -148,7 +160,7 @@ export async function executeInBatches<T>(
  * @param maxRetries - Maximum number of retries (default 2: first try + 1 retry)
  * @returns Result of the async operation.
  * @throws If all retries fail, throws last error.
- * 
+ *
  * @example
  * ```typescript
  * await executeWithRetry(async () => {
@@ -160,7 +172,7 @@ async function executeWithRetry<T>(
   operation: () => Promise<T>,
   wait: number = 60000,
   maxRetries: number = 2,
-  logger?: ProgressLogger
+  logger?: BatchProgressLogger
 ): Promise<T> {
   let attempt = 0;
   while (attempt < maxRetries) {
@@ -179,14 +191,14 @@ async function executeWithRetry<T>(
 
       if ((isRateLimit || isTransient) && attempt < maxRetries) {
         const reason = isRateLimit ? "Rate limit" : "Transient server/network error";
-        const msg = `⚠️ ${reason}! Pausing for ${wait / 1000} seconds... (Attempt ${attempt}/${maxRetries})`
-        logger ? logger(msg) : console.warn(`   ${msg}`);
+        const msg = `⚠️ ${reason}! Pausing for ${wait / 1000} seconds... (Attempt ${attempt}/${maxRetries})`;
+        logger?.(msg);
         await sleep(wait);
         continue;
       }
       // If not transient or out of retries, rethrow
       const msg = `❌ Operation failed: ${error.message}`;
-      logger ? logger(msg) : console.error(`   ${msg}`);
+      logger?.(msg);
       throw error;
     }
   }
@@ -195,10 +207,10 @@ async function executeWithRetry<T>(
 
 /**
  * Pauses execution for the specified duration.
- * 
+ *
  * @param ms - The amount of time to sleep in milliseconds.
  * @returns A Promise that resolves after the specified duration.
- * 
+ *
  * @example
  * ```typescript
  * console.log('Start');

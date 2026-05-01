@@ -1,4 +1,5 @@
 import type { RequestClient } from '../requests.ts';
+import type { Monitors } from './monitors.ts';
 import type {
   BulkMonitorUpdatePayload,
   BulkOperationResponse,
@@ -12,7 +13,7 @@ const REGION_SET: ReadonlySet<RegionalData> = new Set(['na', 'eu', 'as', 'oc']);
 /**
  * Bulk monitor operations for a single monitor group (pause all, start all, update all).
  *
- * Use via {@link Monitors#bulk `service.monitors.bulk`}.
+ * Use via {@link Monitors.bulk}.
  *
  * @see {@link https://uptimerobot.com/api/v3/} Official API Documentation
  * @category Monitors

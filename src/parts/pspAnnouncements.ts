@@ -1,10 +1,11 @@
 import type { RequestClient } from "../requests.ts";
+import type { PSPs } from "./psps.ts";
 import type { idField, URFullResponse, PSPAnnouncement, PSPAnnouncementPayload } from "../types.ts";
 
 /**
  * Client for the PSP Announcements API (`psps/{pspId}/announcements/...`).
  *
- * Use via {@link PSPs#announcements `service.psps.announcements`}.
+ * Use via {@link PSPs.announcements}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0
