@@ -113,6 +113,21 @@ export interface MonitorResponseStats {
   }>;
 }
 
+/**
+ * Response from GET /monitors/{id}/stats/response-time/all — response time stats per region plus an `all` aggregate.
+ *
+ * @see https://uptimerobot.com/api/v3/#get-/monitors/-id-/stats/response-time/all
+ */
+export interface MonitorResponseStatsByRegion {
+  na: MonitorResponseStats | null;
+  eu: MonitorResponseStats | null;
+  as: MonitorResponseStats | null;
+  oc: MonitorResponseStats | null;
+  all: MonitorResponseStats | null;
+  from: string;
+  to: string;
+}
+
 /** PAYLOAD TYPES */
 // https://uptimerobot.com/api/v3/#post-/monitors
 
@@ -129,6 +144,49 @@ export type AuthType = 'NONE' | 'HTTP_BASIC' | 'DIGEST' | 'BEARER';
 export type PostValueType = 'KEY_VALUE' | 'RAW_JSON';
 /** @internal */
 export type RegionalData = 'na' | 'eu' | 'as' | 'oc';
+/** `region` query on GET /monitors/{id}/stats/response-time (values: na, eu, as, oc, all). */
+export type ResponseTimeRegionFilter = RegionalData | 'all';
+
+/**
+ * Regional probe configuration for bulk monitor updates (API JSON keys `REGION`, `THRESHOLD`, `MANUAL_SELECTED`).
+ *
+ * @see https://uptimerobot.com/api/v3/#post-/monitors/bulk/update
+ */
+export interface BulkRegionalDataConfig {
+  REGION: RegionalData[];
+  THRESHOLD?: Partial<Record<RegionalData, number>>;
+  MANUAL_SELECTED?: boolean;
+}
+
+/** Body for POST /monitors/bulk/update. */
+export interface BulkMonitorUpdatePayload {
+  groupId: idField;
+  interval?: number;
+  timeout?: number;
+  gracePeriod?: number;
+  checkSSLErrors?: boolean;
+  domainExpirationReminder?: boolean;
+  sslExpirationReminder?: boolean;
+  responseTimeThreshold?: number;
+  regionalData?: BulkRegionalDataConfig;
+  customFields?: Record<string, string>;
+}
+
+export interface BulkMonitorOperationResult {
+  monitorId: number;
+  monitorName?: string;
+  status: 'success' | 'error';
+  error?: string;
+  code?: string;
+}
+
+/** Response from bulk pause / start / update (HTTP 201). */
+export interface BulkOperationResponse {
+  results: BulkMonitorOperationResult[];
+  totalSuccess: number;
+  totalError: number;
+}
+
 /** @internal */
 export type DNSRecord = 'CNAME' | 'MX' | 'NS' | 'A' | 'AAAA' | 'TXT' | 'SRV' | 'PTR' | 'SOA' | 'SPF' | 'DNSKEY' | 'DS' | 'NSEC' | 'NSEC3';
 

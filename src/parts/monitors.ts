@@ -1,21 +1,30 @@
 import type { RequestClient } from "../requests.ts";
 import type { idField, URFullResponse, ApiMonitorConfig, DnsMonitorConfig, MonitorPayload,
-  Monitor, AggUptimeStats, MonitorUptimeStats, MonitorResponseStats, RegionalData } from "../types.ts";
+  Monitor, AggUptimeStats, MonitorUptimeStats, MonitorResponseStats, MonitorResponseStatsByRegion,
+  ResponseTimeRegionFilter } from "../types.ts";
+import { validateGroupId } from "../utils.ts";
+import { MonitorsBulk } from "./monitorsBulk.ts";
 
 /**
  * Client for the Monitors API.
+ *
+ * Bulk operations on a monitor group are on {@link Monitors#bulk `service.monitors.bulk`}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0
  * @category Monitors
  */
 export class Monitors {
+  readonly bulk: MonitorsBulk;
+
   /**
    * Creates a new Monitors client.
    * 
    * @param client - The request client to use.
    */
-  constructor(private client: RequestClient) {}
+  constructor(private readonly client: RequestClient) {
+    this.bulk = new MonitorsBulk(client);
+  }
 
   /** API METHODS */
 
@@ -84,6 +93,10 @@ export class Monitors {
 
     if (filter?.cursor !== undefined && filter.cursor < 0) {
       throw new Error(`Invalid cursor: ${filter.cursor}. Cursor cannot be negative.`);
+    }
+
+    if (filter?.groupId !== undefined) {
+      validateGroupId(filter.groupId);
     }
 
     return this.client.getRequest<Monitor[] | URFullResponse<Monitor>>(
@@ -258,6 +271,27 @@ export class Monitors {
   }
 
   /**
+   * Fetches response time metrics for a monitor **by region** (NA, EU, AS, OC) plus an `all` aggregate, for an
+   * optional date range. Defaults to the last 24 hours; maximum range is 90 days. Optionally includes time
+   * series per region block.
+   *
+   * @param id - Monitor ID (number or string)
+   * @param filter - Optional `from` / `to` (ISO 8601) and `includeTimeSeries`
+   *
+   * @see {@link https://uptimerobot.com/api/v3/#get-/monitors/-id-/stats/response-time/all} Official API Documentation
+   * @since 1.0.0
+   * @category Monitors
+   */
+  public async getResponseTimeStatisticsByRegion(
+    id: idField,
+    filter?: { from?: string; to?: string; includeTimeSeries?: boolean },
+  ): Promise<MonitorResponseStatsByRegion> {
+    this.validateMonitorResponseTimeQuery(filter);
+
+    return this.client.getRequest<MonitorResponseStatsByRegion>(`monitors/${id}/stats/response-time/all`, filter);
+  }
+
+  /**
    * Fetches detailed response time metrics for an individual monitor within an optional date range. Returns
    * average, minimum, and maximum response times, with optional time series data for graphing.
    * 
@@ -266,11 +300,11 @@ export class Monitors {
    * @param filter.from - Start date in ISO 8601 format (e.g., '2023-10-27T10:00:00Z')
    * @param filter.to - End date in ISO 8601 format (e.g., '2023-10-28T10:00:00Z')
    * @param filter.includeTimeSeries - Whether to include detailed time series data
+   * @param filter.region - Optional region code (`na`, `eu`, `as`, `oc`) or `all` per API; omit for default aggregation
    * 
    * @returns Promise that resolves to monitor response time statistics
    * 
-   * @throws {Error} When 'from' or 'to' date format is invalid
-   * @throws {Error} When 'from' date is after 'to' date
+   * @throws {Error} When 'from' or 'to' date format is invalid, range is invalid, span exceeds 90 days, or `region` is not allowed
    * 
    * @example
    * ```typescript
@@ -285,40 +319,16 @@ export class Monitors {
    * });
    * ```
    * 
-   * @see {@link https://uptimerobot.com/api/v3/#get-/URMonitors/-id-/stats/response-time} Official API Documentation
+   * @see {@link https://uptimerobot.com/api/v3/#get-/monitors/-id-/stats/response-time} Official API Documentation
    * @since 1.0.0
    * @category Monitors
    */
   public async getResponseTimeStatistics(
     id: idField,
-    filter?: { from?: string; to?: string; includeTimeSeries?: boolean, region?: RegionalData }
+    filter?: { from?: string; to?: string; includeTimeSeries?: boolean; region?: ResponseTimeRegionFilter },
   ): Promise<MonitorResponseStats> {
-    // Validate filter fields
-    if (filter) {
-       const { from, to } = filter;
-       let fromDate: number | null = null;
-       let toDate: number | null = null;
+    this.validateMonitorResponseTimeQuery(filter);
 
-       if (from) {
-        fromDate = Date.parse(from);
-        if (isNaN(fromDate)) {
-          throw new Error(`Invalid 'from' date format: "${from}". Expected ISO 8601 (e.g. 2023-10-27T10:00:00Z).`);
-        }
-       }
-
-       if (to) {
-        toDate = Date.parse(to);
-        if (isNaN(toDate)) {
-          throw new Error(`Invalid 'to' date format: "${to}". Expected ISO 8601 (e.g. 2023-10-27T10:00:00Z).`);
-        }
-       }
-
-       if (fromDate && toDate && fromDate > toDate) {
-        throw new Error(`Invalid date range: 'from' date (${from}) cannot be after 'to' date (${to}).`);
-       }
-    }
-    
-    // Request
     return this.client.getRequest<MonitorResponseStats>(`monitors/${id}/stats/response-time`, filter);
   }
 
@@ -501,7 +511,7 @@ export class Monitors {
    * This method repeatedly calls the API until all pages are retrieved.
    * Useful for synchronization tasks where the complete state is required.
    * 
-   * @param limit - Page size for each API request when paginating (max 50). Defaults to 50.
+   * @param limit - Page size for each API request when paginating (max 200). Defaults to 50.
    * @returns All monitors across every page.
    *
    * @example
@@ -598,5 +608,57 @@ export class Monitors {
       throw new Error('timeout must be between 0 and 60 seconds')
     if (payload.responseTimeThreshold !== undefined && (payload.responseTimeThreshold < 0 || payload.responseTimeThreshold > 60000))
       throw new Error('responseTimeThreshold must be between 0 and 60000 ms');
+
+    if (payload.groupId !== undefined) {
+      validateGroupId(payload.groupId);
+    }
+  }
+
+  /**
+   * Shared validation for response-time stats query params per
+   * {@link https://uptimerobot.com/api/v3/#get-/monitors/-id-/stats/response-time API docs}
+   * (90-day max range when both `from` and `to` are set).
+   */
+  private validateMonitorResponseTimeQuery(filter?: {
+    from?: string;
+    to?: string;
+    includeTimeSeries?: boolean;
+    region?: ResponseTimeRegionFilter;
+  }): void {
+    const VALID_REGIONS: ResponseTimeRegionFilter[] = ['na', 'eu', 'as', 'oc', 'all'];
+    if (filter?.region !== undefined && !VALID_REGIONS.includes(filter.region)) {
+      throw new Error(
+        `Invalid region: "${filter.region}". Allowed: ${VALID_REGIONS.join(', ')}`,
+      );
+    }
+
+    if (!filter) return;
+
+    const { from, to } = filter;
+    let fromDate: number | null = null;
+    let toDate: number | null = null;
+
+    if (from) {
+      fromDate = Date.parse(from);
+      if (isNaN(fromDate)) {
+        throw new Error(`Invalid 'from' date format: "${from}". Expected ISO 8601 (e.g. 2023-10-27T10:00:00Z).`);
+      }
+    }
+
+    if (to) {
+      toDate = Date.parse(to);
+      if (isNaN(toDate)) {
+        throw new Error(`Invalid 'to' date format: "${to}". Expected ISO 8601 (e.g. 2023-10-27T10:00:00Z).`);
+      }
+    }
+
+    if (fromDate !== null && toDate !== null && fromDate > toDate) {
+      throw new Error(`Invalid date range: 'from' date (${from}) cannot be after 'to' date (${to}).`);
+    }
+
+    const MAX_RANGE_MS = 90 * 24 * 60 * 60 * 1000;
+    if (fromDate !== null && toDate !== null && toDate - fromDate > MAX_RANGE_MS) {
+      throw new Error(`Response time statistics date range cannot exceed 90 days (API limit).`);
+    }
   }
 }

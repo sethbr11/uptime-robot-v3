@@ -1,5 +1,14 @@
 import fs from 'fs';
 import { imageSize } from 'image-size';
+import type { idField } from './types.ts';
+
+/** UptimeRobot monitor group ids: non-negative, finite number (string or number). */
+export function validateGroupId(groupId: idField): void {
+  const n = typeof groupId === 'number' ? groupId : Number(groupId);
+  if (!Number.isFinite(n) || n < 0) {
+    throw new Error(`Invalid groupId: ${groupId}. Must be a non-negative numeric id.`);
+  }
+}
 
 // Validate images for PSP creation/updates
 export function validateImageFile(filePath: string, fieldName: string): void {

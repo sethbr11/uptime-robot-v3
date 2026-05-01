@@ -1,6 +1,6 @@
 import type { RequestClient } from "../requests.ts";
 import type { idField, URFullResponse, MonitorGroup, MonitorGroupPayload } from "../types.ts";
-import { enforceFormat } from "../utils.ts";
+import { enforceFormat, validateGroupId } from "../utils.ts";
 
 /**
  * Client for the Monitor Groups API.
@@ -125,6 +125,7 @@ export class MonitorGroups {
    * @category Monitor Groups
    */
   public async get(id: idField): Promise<MonitorGroup> {
+    validateGroupId(id);
     return this.client.getRequest<MonitorGroup>(`monitor-groups/${id}`);
   }
 
@@ -153,6 +154,7 @@ export class MonitorGroups {
    * @category Monitor Groups
    */
   public async delete(id: idField): Promise<boolean> {
+    validateGroupId(id);
     await this.client.deleteRequest<any>(`monitor-groups/${id}`);
     return true;
   }
@@ -183,6 +185,7 @@ export class MonitorGroups {
    */
   public async update(id: idField, payload: MonitorGroupPayload): Promise<MonitorGroup> {
     // THIS REQUEST ONLY UPDATES THE NAME OF THE MONITOR
+    validateGroupId(id);
     // Validate Input
     this.validateMonitorGroupPayload(payload, true);
 
@@ -207,12 +210,12 @@ export class MonitorGroups {
 
     // Fix array fields if needed
     const monitorIds = ('monitorIds' in payload) ? enforceFormat(payload.monitorIds, 'array[int]') : [];
-    const groupIds = ('groupIds' in payload) ? enforceFormat(payload.monitorIds, 'array[int]'): [];
+    const groupIds = payload.groupIds !== undefined ? enforceFormat(payload.groupIds, 'array[int]') : [];
 
     // Check for appropriate values
-    if (payload.name && payload.name.length > 255) throw new Error('name max length is 255')
+    if (payload.name && payload.name.length > 255) throw new Error('name max length is 255');
 
     for (const monitorId of monitorIds) if (monitorId < 1) throw new Error('monitorIds must be at least 1');
-    for (const groupId of groupIds) if (groupId < 0) throw new Error('groupsIds must be at least 1');
+    for (const groupId of groupIds) validateGroupId(groupId);
   }
 }
