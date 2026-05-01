@@ -14,17 +14,17 @@ describe('PSP Announcements', () => {
   describe('list', () => {
     it('should fetch PSP announcements with valid filters', async () => {
       const filter = { status: 'PUBLISHED', cursor: 10 };
-      await service.pspAnnouncements.list('psp-123', filter);
+      await service.psps.announcements.list('psp-123', filter);
       expect(mockClient.getRequest).toHaveBeenCalledWith('psps/psp-123/announcements', filter, false);
     });
 
     it('should work without filters', async () => {
-      await service.pspAnnouncements.list('psp-456');
+      await service.psps.announcements.list('psp-456');
       expect(mockClient.getRequest).toHaveBeenCalledWith('psps/psp-456/announcements', undefined, false);
     });
 
     it('should handle numeric PSP ID', async () => {
-      await service.pspAnnouncements.list(789, { status: 'PENDING' });
+      await service.psps.announcements.list(789, { status: 'PENDING' });
       expect(mockClient.getRequest).toHaveBeenCalledWith(
         'psps/789/announcements',
         { status: 'PENDING' },
@@ -34,7 +34,7 @@ describe('PSP Announcements', () => {
 
     it('should reject invalid status values', async () => {
       await expect(
-        service.pspAnnouncements.list('psp-123', { status: 'INVALID_STATUS' }),
+        service.psps.announcements.list('psp-123', { status: 'INVALID_STATUS' }),
       ).rejects.toThrow(/Invalid status.*Allowed values are.*OFFLINE, PENDING, PUBLISHED, ARCHIVED/i);
     });
 
@@ -43,7 +43,7 @@ describe('PSP Announcements', () => {
 
       for (const status of validStatuses) {
         jest.clearAllMocks();
-        await service.pspAnnouncements.list('psp-123', { status });
+        await service.psps.announcements.list('psp-123', { status });
         expect(mockClient.getRequest).toHaveBeenCalledWith(
           'psps/psp-123/announcements',
           { status },
@@ -53,13 +53,13 @@ describe('PSP Announcements', () => {
     });
 
     it('should reject negative cursor values', async () => {
-      await expect(service.pspAnnouncements.list('psp-123', { cursor: -5 })).rejects.toThrow(
+      await expect(service.psps.announcements.list('psp-123', { cursor: -5 })).rejects.toThrow(
         /Invalid cursor.*cannot be negative/i,
       );
     });
 
     it('should accept zero cursor', async () => {
-      await service.pspAnnouncements.list('psp-123', { cursor: 0 });
+      await service.psps.announcements.list('psp-123', { cursor: 0 });
       expect(mockClient.getRequest).toHaveBeenCalledWith(
         'psps/psp-123/announcements',
         { cursor: 0 },
@@ -77,7 +77,7 @@ describe('PSP Announcements', () => {
         type: 'Maintenance',
       };
 
-      await service.pspAnnouncements.create('psp-123', payload as any);
+      await service.psps.announcements.create('psp-123', payload as any);
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/psp-123/announcements', payload);
     });
 
@@ -89,14 +89,14 @@ describe('PSP Announcements', () => {
         endDate: '2024-01-02T10:00:00Z',
       };
 
-      await service.pspAnnouncements.create('psp-456', payload as any);
+      await service.psps.announcements.create('psp-456', payload as any);
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/psp-456/announcements', payload);
     });
 
     it('should handle numeric PSP ID', async () => {
       const payload: Record<string, unknown> = { title: 'Test', content: 'Test content' };
 
-      await service.pspAnnouncements.create(789, payload as any);
+      await service.psps.announcements.create(789, payload as any);
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/789/announcements', payload);
     });
 
@@ -107,7 +107,7 @@ describe('PSP Announcements', () => {
         content: 'Valid content',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /title max length is 255/i,
       );
     });
@@ -119,7 +119,7 @@ describe('PSP Announcements', () => {
         content: longContent,
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /content max length is 2000/i,
       );
     });
@@ -131,7 +131,7 @@ describe('PSP Announcements', () => {
         status: 'InvalidStatus',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /Invalid status.*Offline, Pending, Published, Archived/i,
       );
     });
@@ -143,7 +143,7 @@ describe('PSP Announcements', () => {
         type: 'InvalidType',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /Invalid type.*Info, Maintenance, Issue/i,
       );
     });
@@ -155,7 +155,7 @@ describe('PSP Announcements', () => {
         startDate: 'invalid-date-format',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /Invalid startDate format.*ISO 8601/i,
       );
     });
@@ -167,7 +167,7 @@ describe('PSP Announcements', () => {
         endDate: 'bad-date',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /Invalid endDate format.*ISO 8601/i,
       );
     });
@@ -180,7 +180,7 @@ describe('PSP Announcements', () => {
         endDate: '2024-01-01T10:00:00Z',
       };
 
-      await expect(service.pspAnnouncements.create('psp-123', payload as any)).rejects.toThrow(
+      await expect(service.psps.announcements.create('psp-123', payload as any)).rejects.toThrow(
         /startDate cannot be after endDate/i,
       );
     });
@@ -193,19 +193,19 @@ describe('PSP Announcements', () => {
         endDate: null,
       };
 
-      await service.pspAnnouncements.create('psp-123', payload as any);
+      await service.psps.announcements.create('psp-123', payload as any);
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/psp-123/announcements', payload);
     });
   });
 
   describe('get', () => {
     it('should fetch single PSP announcement', async () => {
-      await service.pspAnnouncements.get('psp-123', 'ann-456');
+      await service.psps.announcements.get('psp-123', 'ann-456');
       expect(mockClient.getRequest).toHaveBeenCalledWith('psps/psp-123/announcements/ann-456');
     });
 
     it('should handle numeric IDs', async () => {
-      await service.pspAnnouncements.get(123, 456);
+      await service.psps.announcements.get(123, 456);
       expect(mockClient.getRequest).toHaveBeenCalledWith('psps/123/announcements/456');
     });
   });
@@ -217,7 +217,7 @@ describe('PSP Announcements', () => {
         status: 'Published',
       };
 
-      await service.pspAnnouncements.update('psp-123', 'ann-456', payload as any);
+      await service.psps.announcements.update('psp-123', 'ann-456', payload as any);
       expect(mockClient.patchRequest).toHaveBeenCalledWith(
         'psps/psp-123/announcements/ann-456',
         payload,
@@ -230,14 +230,14 @@ describe('PSP Announcements', () => {
       };
 
       await expect(
-        service.pspAnnouncements.update('psp-123', 'ann-456', payload as any),
+        service.psps.announcements.update('psp-123', 'ann-456', payload as any),
       ).rejects.toThrow(/title max length is 255/i);
     });
 
     it('should allow empty payload for updates', async () => {
       const payload: Record<string, unknown> = {};
 
-      await service.pspAnnouncements.update('psp-123', 'ann-456', payload as any);
+      await service.psps.announcements.update('psp-123', 'ann-456', payload as any);
       expect(mockClient.patchRequest).toHaveBeenCalledWith(
         'psps/psp-123/announcements/ann-456',
         payload,
@@ -247,14 +247,14 @@ describe('PSP Announcements', () => {
 
   describe('pin', () => {
     it('should pin announcement and return true', async () => {
-      const result = await service.pspAnnouncements.pin('psp-123', 'ann-456');
+      const result = await service.psps.announcements.pin('psp-123', 'ann-456');
 
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/psp-123/announcements/ann-456/pin');
       expect(result).toBe(true);
     });
 
     it('should handle numeric IDs', async () => {
-      const result = await service.pspAnnouncements.pin(123, 456);
+      const result = await service.psps.announcements.pin(123, 456);
 
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/123/announcements/456/pin');
       expect(result).toBe(true);
@@ -263,14 +263,14 @@ describe('PSP Announcements', () => {
 
   describe('unpin', () => {
     it('should unpin announcement and return true', async () => {
-      const result = await service.pspAnnouncements.unpin('psp-123', 'ann-456');
+      const result = await service.psps.announcements.unpin('psp-123', 'ann-456');
 
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/psp-123/announcements/ann-456/unpin');
       expect(result).toBe(true);
     });
 
     it('should handle numeric IDs', async () => {
-      const result = await service.pspAnnouncements.unpin(123, 456);
+      const result = await service.psps.announcements.unpin(123, 456);
 
       expect(mockClient.postRequest).toHaveBeenCalledWith('psps/123/announcements/456/unpin');
       expect(result).toBe(true);

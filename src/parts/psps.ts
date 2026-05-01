@@ -3,21 +3,28 @@ import type { RequestClient } from "../requests.ts";
 import FormData from 'form-data';
 import type { idField, URFullResponse, PSP, PSPPayload } from "../types.ts";
 import { validateImageFile } from '../utils.ts';
+import { PSPAnnouncements } from './pspAnnouncements.ts';
 
 /**
  * Client for the Public Status Pages (PSPs) API.
+ *
+ * Announcements for a status page are on {@link PSPs#announcements `service.psps.announcements`}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0
  * @category Public Status Pages
  */
 export class PSPs {
+  readonly announcements: PSPAnnouncements;
+
   /**
    * Creates a new PSPs client.
    * 
    * @param client - The request client to use.
    */
-  constructor(private client: RequestClient) {}
+  constructor(private readonly client: RequestClient) {
+    this.announcements = new PSPAnnouncements(client);
+  }
 
   /** API METHODS */
 

@@ -8,7 +8,6 @@ import {
   Integrations,
   Incidents,
   MonitorGroups,
-  PSPAnnouncements,
   Tags,
 } from './parts/index.ts';
 import { UptimeRobotTools } from './tools.ts';
@@ -26,7 +25,6 @@ export class UptimeRobotService {
   readonly integrations: Integrations;
   readonly incidents: Incidents;
   readonly monitorGroups: MonitorGroups;
-  readonly pspAnnouncements: PSPAnnouncements;
   readonly tags: Tags;
 
   /** 
@@ -48,7 +46,6 @@ export class UptimeRobotService {
     this.integrations = new Integrations(client);
     this.incidents = new Incidents(client);
     this.monitorGroups = new MonitorGroups(client);
-    this.pspAnnouncements = new PSPAnnouncements(client);
     this.tags = new Tags(client);
   }
 }

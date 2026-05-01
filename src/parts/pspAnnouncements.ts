@@ -2,7 +2,9 @@ import type { RequestClient } from "../requests.ts";
 import type { idField, URFullResponse, PSPAnnouncement, PSPAnnouncementPayload } from "../types.ts";
 
 /**
- * Client for the PSP Announcements API.
+ * Client for the PSP Announcements API (`psps/{pspId}/announcements/...`).
+ *
+ * Use via {@link PSPs#announcements `service.psps.announcements`}.
  * 
  * @see {@link https://uptimerobot.com/api/v3} Official API Documentation
  * @since 1.0.0
@@ -36,19 +38,19 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Get all announcements for a status page
-   * const announcements = await service.pspAnnouncements.list(12345);
+   * const announcements = await service.psps.announcements.list(12345);
    * 
    * // Filter by published announcements only
-   * const published = await service.pspAnnouncements.list(12345, {
+   * const published = await service.psps.announcements.list(12345, {
    *   status: 'PUBLISHED'
    * });
    * 
    * // Paginate through results
-   * const page1 = await service.pspAnnouncements.list(12345);
-   * const page2 = await service.pspAnnouncements.list(12345, { cursor: 123456789 });
+   * const page1 = await service.psps.announcements.list(12345);
+   * const page2 = await service.psps.announcements.list(12345, { cursor: 123456789 });
    * 
    * // Get full response for pagination
-   * const response = await service.pspAnnouncements.list(12345, { status: 'PUBLISHED' }, true);
+   * const response = await service.psps.announcements.list(12345, { status: 'PUBLISHED' }, true);
    * const nextUrl = new URL(response.nextLink);
    * const nextCursorVal = nextUrl.searchParams.get('cursor');
    * console.log(nextCursorVal);
@@ -103,7 +105,7 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Create a maintenance announcement
-   * const announcement = await service.pspAnnouncements.create(12345, {
+   * const announcement = await service.psps.announcements.create(12345, {
    *   title: 'Scheduled Maintenance',
    *   message: 'We will be performing scheduled maintenance on Sunday at 2 AM UTC.',
    *   status: 'PUBLISHED',
@@ -142,7 +144,7 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Get announcement details
-   * const announcement = await service.pspAnnouncements.get(12345, 67890);
+   * const announcement = await service.psps.announcements.get(12345, 67890);
    * console.log(`Announcement "${announcement.title}" is ${announcement.status}`);
    * ```
    * 
@@ -170,7 +172,7 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Update announcement status and message
-   * const updatedAnnouncement = await service.pspAnnouncements.update(12345, 67890, {
+   * const updatedAnnouncement = await service.psps.announcements.update(12345, 67890, {
    *   message: 'Maintenance completed successfully. All services are now operational.',
    *   status: 'ARCHIVED'
    * });
@@ -208,7 +210,7 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Pin an important announcement
-   * const success = await service.pspAnnouncements.pin(12345, 67890);
+   * const success = await service.psps.announcements.pin(12345, 67890);
    * if (success) {
    *   console.log('Announcement pinned successfully');
    * }
@@ -239,7 +241,7 @@ export class PSPAnnouncements {
    * @example
    * ```typescript
    * // Unpin an announcement
-   * const success = await service.pspAnnouncements.unpin(12345, 67890);
+   * const success = await service.psps.announcements.unpin(12345, 67890);
    * if (success) {
    *   console.log('Announcement unpinned successfully');
    * }
